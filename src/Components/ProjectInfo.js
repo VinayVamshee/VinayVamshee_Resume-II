@@ -85,6 +85,34 @@ export default function ProjectInfo() {
         <meta name="twitter:description" content={project.description || project.conceptBrief} />
         <meta name="twitter:image" content={project.imageSrc} />
         <link rel="canonical" href={`https://vinayvamshee.com/project/${project.id}`} />
+
+        {/* Breadcrumb Schema for Navigation */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://vinayvamshee.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Projects",
+                "item": "https://vinayvamshee.com/Projects"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": project.name,
+                "item": `https://vinayvamshee.com/project/${project.id}`
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       <div className="page-section" style={{ paddingTop: '120px' }}>
       <div className="noise-overlay" />
