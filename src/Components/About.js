@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FaCode, FaServer, FaDatabase, FaTools } from 'react-icons/fa';
+import { Helmet } from 'react-helmet-async';
 
 export default function About() {
   const containerVariants = {
@@ -49,7 +50,16 @@ export default function About() {
   ];
 
   return (
-    <div className="page-section">
+    <>
+      <Helmet>
+        <title>About Vinay Vamshee | Full-Stack Engineer & Solutions Architect</title>
+        <meta name="description" content="Learn about Vinay Vamshee's background in full-stack web engineering, Salesforce development, and enterprise architecture. Specializing in metadata-driven platforms and configurable business systems." />
+        <meta property="og:title" content="About Vinay Vamshee | Full-Stack Engineer & Solutions Architect" />
+        <meta property="og:description" content="Learn about Vinay Vamshee's background in full-stack web engineering, Salesforce development, and enterprise architecture." />
+        <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://vinayvamshee.com/About" />
+      </Helmet>
+      <div className="page-section">
       <div className="noise-overlay" />
       <motion.div
         variants={containerVariants}
@@ -158,6 +168,7 @@ export default function About() {
           </div>
         </motion.div>
       </motion.div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 
 // Import images
 import SSSMain from './Images/SSS.png';
@@ -542,7 +543,16 @@ export default function Projects() {
   };
 
   return (
-    <div className="page-section">
+    <>
+      <Helmet>
+        <title>Projects & Portfolio | Vinay Vamshee - Full-Stack Engineer</title>
+        <meta name="description" content="Explore Vinay Vamshee's portfolio of 7 production-grade platforms including enterprise ERPs, school management systems, inventory platforms, and configurable business operating systems." />
+        <meta property="og:title" content="Projects & Portfolio | Vinay Vamshee - Full-Stack Engineer" />
+        <meta property="og:description" content="View 7 production-grade platforms and enterprise systems architected by Vinay Vamshee." />
+        <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://vinayvamshee.com/Projects" />
+      </Helmet>
+      <div className="page-section">
       <div className="noise-overlay" />
       <motion.div
         variants={containerVariants}
@@ -607,6 +617,7 @@ export default function Projects() {
           ))}
         </div>
       </motion.div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import vinayvamsheeResume from './Vinay Vamshee Resume.pdf';
 import vinayvamshee from './Images/VinayVamshee.png';
 
@@ -26,7 +27,17 @@ export default function Home() {
   };
 
   return (
-    <div className="hero-wrapper">
+    <>
+      <Helmet>
+        <title>Vinay Vamshee | Full-Stack Product Engineer & Solutions Architect</title>
+        <meta name="description" content="Pechetti Vinay Vamshee — Full-Stack Product Engineer, Solutions Architect, and MERN Developer. Architecting metadata-driven platforms, enterprise school ERPs, and configurable business operating systems." />
+        <meta property="og:title" content="Vinay Vamshee | Full-Stack Product Engineer & Solutions Architect" />
+        <meta property="og:description" content="Architecting metadata-driven platforms, enterprise school ERPs, and configurable business operating systems." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://vinayvamshee.com" />
+        <link rel="canonical" href="https://vinayvamshee.com" />
+      </Helmet>
+      <div className="hero-wrapper">
       <div className="noise-overlay" />
       <div className="ambient-glow">
         <div className="glow-1" />
@@ -116,7 +127,8 @@ export default function Home() {
           </div>
         </motion.div>
       </motion.div>
-    </div>
+      </div>
+    </>
   );
 }
 

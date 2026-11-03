@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { projectsData } from './Projects';
 
 export default function ProjectInfo() {
@@ -70,7 +71,22 @@ export default function ProjectInfo() {
   };
 
   return (
-    <div className="page-section" style={{ paddingTop: '120px' }}>
+    <>
+      <Helmet>
+        <title>{project.name} | Vinay Vamshee Portfolio</title>
+        <meta name="description" content={project.description || project.conceptBrief} />
+        <meta property="og:title" content={`${project.name} | Vinay Vamshee Portfolio`} />
+        <meta property="og:description" content={project.description || project.conceptBrief} />
+        <meta property="og:image" content={project.imageSrc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={`https://vinayvamshee.com/project/${project.id}`} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`${project.name} | Vinay Vamshee Portfolio`} />
+        <meta name="twitter:description" content={project.description || project.conceptBrief} />
+        <meta name="twitter:image" content={project.imageSrc} />
+        <link rel="canonical" href={`https://vinayvamshee.com/project/${project.id}`} />
+      </Helmet>
+      <div className="page-section" style={{ paddingTop: '120px' }}>
       <div className="noise-overlay" />
       <div ref={headingRef} style={{ position: 'relative', zIndex: 100, marginBottom: '30px', pointerEvents: 'auto' }}>
         <button
@@ -345,6 +361,7 @@ export default function ProjectInfo() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
