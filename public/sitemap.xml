@@ -4,7 +4,7 @@
 
   <!-- Home Page -->
   <url>
-    <loc>https://vinayvamshee.com/</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
@@ -12,7 +12,7 @@
 
   <!-- About Page -->
   <url>
-    <loc>https://vinayvamshee.com/About</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/About</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -20,7 +20,7 @@
 
   <!-- Projects/Showcase Page -->
   <url>
-    <loc>https://vinayvamshee.com/Projects</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/Projects</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -28,7 +28,7 @@
 
   <!-- Project: SSS - Student Scholastic System -->
   <url>
-    <loc>https://vinayvamshee.com/project/SSS</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/SSS</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -36,7 +36,7 @@
 
   <!-- Project: ABC - Aneesh Business Console -->
   <url>
-    <loc>https://vinayvamshee.com/project/ABC</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/ABC</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -44,7 +44,7 @@
 
   <!-- Project: CCC - Corporate Communication Center -->
   <url>
-    <loc>https://vinayvamshee.com/project/CCC-SECR-BSP</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/CCC-SECR-BSP</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -52,7 +52,7 @@
 
   <!-- Project: Glance Site -->
   <url>
-    <loc>https://vinayvamshee.com/project/GLANCE</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/GLANCE</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -60,7 +60,7 @@
 
   <!-- Project: Maguvas Collection -->
   <url>
-    <loc>https://vinayvamshee.com/project/MAGUVAS-COLLECTION</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/MAGUVAS-COLLECTION</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -68,7 +68,7 @@
 
   <!-- Project: RRR - Railway Management System -->
   <url>
-    <loc>https://vinayvamshee.com/project/RRR-SECR</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/RRR-SECR</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -76,7 +76,7 @@
 
   <!-- Project: Helmet -->
   <url>
-    <loc>https://vinayvamshee.com/project/Helmet</loc>
+    <loc>https://vinayvamsheeresume.vercel.app/project/Helmet</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

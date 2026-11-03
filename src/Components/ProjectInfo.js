@@ -79,12 +79,12 @@ export default function ProjectInfo() {
         <meta property="og:description" content={project.description || project.conceptBrief} />
         <meta property="og:image" content={project.imageSrc} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://vinayvamshee.com/project/${project.id}`} />
+        <meta property="og:url" content={`https://vinayvamsheeresume.vercel.app/project/${project.id}`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${project.name} | Vinay Vamshee Portfolio`} />
         <meta name="twitter:description" content={project.description || project.conceptBrief} />
         <meta name="twitter:image" content={project.imageSrc} />
-        <link rel="canonical" href={`https://vinayvamshee.com/project/${project.id}`} />
+        <link rel="canonical" href={`https://vinayvamsheeresume.vercel.app/project/${project.id}`} />
 
         {/* Breadcrumb Schema for Navigation */}
         <script type="application/ld+json">
@@ -96,19 +96,19 @@ export default function ProjectInfo() {
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Home",
-                "item": "https://vinayvamshee.com"
+                "item": "https://vinayvamsheeresume.vercel.app"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "Projects",
-                "item": "https://vinayvamshee.com/Projects"
+                "item": "https://vinayvamsheeresume.vercel.app/Projects"
               },
               {
                 "@type": "ListItem",
                 "position": 3,
                 "name": project.name,
-                "item": `https://vinayvamshee.com/project/${project.id}`
+                "item": `https://vinayvamsheeresume.vercel.app/project/${project.id}`
               }
             ]
           })}

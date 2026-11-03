@@ -550,7 +550,7 @@ export default function Projects() {
         <meta property="og:title" content="Projects & Portfolio | Vinay Vamshee - Full-Stack Engineer" />
         <meta property="og:description" content="View 7 production-grade platforms and enterprise systems architected by Vinay Vamshee." />
         <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://vinayvamshee.com/Projects" />
+        <link rel="canonical" href="https://vinayvamsheeresume.vercel.app/Projects" />
       </Helmet>
       <div className="page-section">
       <div className="noise-overlay" />

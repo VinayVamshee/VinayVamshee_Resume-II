@@ -57,7 +57,7 @@ export default function About() {
         <meta property="og:title" content="About Vinay Vamshee | Full-Stack Engineer & Solutions Architect" />
         <meta property="og:description" content="Learn about Vinay Vamshee's background in full-stack web engineering, Salesforce development, and enterprise architecture." />
         <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://vinayvamshee.com/About" />
+        <link rel="canonical" href="https://vinayvamsheeresume.vercel.app/About" />
       </Helmet>
       <div className="page-section">
       <div className="noise-overlay" />

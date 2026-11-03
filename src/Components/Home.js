@@ -34,8 +34,8 @@ export default function Home() {
         <meta property="og:title" content="Vinay Vamshee | Full-Stack Product Engineer & Solutions Architect" />
         <meta property="og:description" content="Architecting metadata-driven platforms, enterprise school ERPs, and configurable business operating systems." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://vinayvamshee.com" />
-        <link rel="canonical" href="https://vinayvamshee.com" />
+        <meta property="og:url" content="https://vinayvamsheeresume.vercel.app" />
+        <link rel="canonical" href="https://vinayvamsheeresume.vercel.app" />
       </Helmet>
       <div className="hero-wrapper">
       <div className="noise-overlay" />
