@@ -5,7 +5,7 @@
   <!-- Home Page -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -13,7 +13,7 @@
   <!-- About Page -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/About</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -21,63 +21,71 @@
   <!-- Projects/Showcase Page -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/Projects</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
-  <!-- Project: SSS - Student Scholastic System -->
+  <!-- Project: SSS - School Scholastic System -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/project/SSS</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Project: ABC - Aneesh Business Console -->
+  <!-- Project: CBT - Computer-Based Testing System -->
+  <url>
+    <loc>https://vinayvamsheeresume.vercel.app/project/CBT</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project: ABC - Jewellery Business Console -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/project/ABC</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Project: CCC - Corporate Communication Center -->
+  <!-- Project: CCC - Crew Communication Center -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/project/CCC-SECR-BSP</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Project: Glance Site -->
+  <!-- Project: Glance -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/project/GLANCE</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Project: Maguvas Collection -->
+  <!-- Project: Vamshee Techno School -->
   <url>
-    <loc>https://vinayvamsheeresume.vercel.app/project/MAGUVAS-COLLECTION</loc>
-    <lastmod>2026-11-03</lastmod>
+    <loc>https://vinayvamsheeresume.vercel.app/project/Techno</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Project: RRR - Railway Management System -->
-  <url>
-    <loc>https://vinayvamsheeresume.vercel.app/project/RRR-SECR</loc>
-    <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Project: Helmet -->
+  <!-- Project: Helmet & License Plate Detection -->
   <url>
     <loc>https://vinayvamsheeresume.vercel.app/project/Helmet</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project: RRR - Railway Running Rooms -->
+  <url>
+    <loc>https://vinayvamsheeresume.vercel.app/project/RRR-SECR</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
 import emailjs from '@emailjs/browser';
+import { trackContactFormSubmit, trackDownloadCV } from '../analytics';
 import vinayvamsheeResume from './Vinay Vamshee Resume.pdf';
 
 export default function Footer() {
@@ -31,21 +32,28 @@ export default function Footer() {
 
     setIsSending(true);
 
-    const serviceId = process.env.EMAILJS_SERVICE_ID;
-    const templateId = process.env.EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.EMAILJS_KEY;
+    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || process.env.EMAILJS_SERVICE_ID;
+    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID || process.env.EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.REACT_APP_EMAILJS_KEY || process.env.EMAILJS_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      trackContactFormSubmit('missing_config');
+      alert('Contact form configuration is unavailable. Please email directly.');
+      setIsSending(false);
+      return;
+    }
 
     emailjs.sendForm(serviceId, templateId, form.current, publicKey)
-      .then((result) => {
-        console.log(result.text);
+      .then(() => {
+        trackContactFormSubmit('success');
         sessionStorage.setItem('last_email_sent_time', Date.now().toString());
         setSubmitted(true);
         setFormData({ name: '', email: '', message: '' });
         setTimeout(() => {
           setSubmitted(false);
         }, 3000);
-      }, (error) => {
-        console.log(error.text);
+      }, () => {
+        trackContactFormSubmit('error');
         alert('Failed to send email. Please try again.');
       })
       .finally(() => {
@@ -62,7 +70,7 @@ export default function Footer() {
             something amazing.
           </h2>
           <p className="section-subtitle" style={{ marginBottom: '20px' }}>
-            Whether you are looking for an enterprise platform architect, custom metadata builder, or a senior product developer, let's connect.
+            Whether you are looking for a full-stack SaaS engineer, certified Salesforce developer, or solutions architect, let's connect.
           </p>
 
           <div className="contact-channels">
@@ -78,7 +86,7 @@ export default function Footer() {
               <FaLinkedin className="contact-channel-icon" />
               <div className="contact-channel-details">
                 <span className="contact-channel-label">LinkedIn</span>
-                <span className="contact-channel-val">linkedin.com/in/vinay-vamshee</span>
+                <span className="contact-channel-val">Connect on LinkedIn →</span>
               </div>
             </a>
 
@@ -86,11 +94,16 @@ export default function Footer() {
               <FaGithub className="contact-channel-icon" />
               <div className="contact-channel-details">
                 <span className="contact-channel-label">GitHub</span>
-                <span className="contact-channel-val">github.com/VinayVamshee</span>
+                <span className="contact-channel-val">View GitHub Profile →</span>
               </div>
             </a>
 
-            <a href={vinayvamsheeResume} download="Vinay_Vamshee_Resume.pdf" className="contact-channel-item">
+            <a
+              href={vinayvamsheeResume}
+              download="Vinay_Vamshee_Resume.pdf"
+              className="contact-channel-item"
+              onClick={() => trackDownloadCV('footer')}
+            >
               <FaFileAlt className="contact-channel-icon" />
               <div className="contact-channel-details">
                 <span className="contact-channel-label">Resume</span>
@@ -113,39 +126,45 @@ export default function Footer() {
               autoComplete="off" 
             />
             <div className="form-group">
-              <label className="form-label">Your Name</label>
-              <input 
-                type="text" 
+              <label className="form-label" htmlFor="contact-name">Your Name</label>
+              <input
+                id="contact-name"
+                type="text"
                 name="from_name"
-                className="form-input" 
+                autoComplete="name"
+                className="form-input"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Pechetti Vinay" 
-                required 
+                placeholder="Pechetti Vinay"
+                required
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Email Address</label>
-              <input 
-                type="email" 
+              <label className="form-label" htmlFor="contact-email">Email Address</label>
+              <input
+                id="contact-email"
+                type="email"
                 name="reply_to"
-                className="form-input" 
+                inputMode="email"
+                autoComplete="email"
+                className="form-input"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="vinay@example.com" 
-                required 
+                placeholder="vinay@example.com"
+                required
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Message</label>
-              <textarea 
+              <label className="form-label" htmlFor="contact-message">Message</label>
+              <textarea
+                id="contact-message"
                 name="message"
-                className="form-input" 
-                rows="4" 
+                className="form-input"
+                rows="4"
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                placeholder="Let's build a new product..." 
-                required 
+                placeholder="Let's build a new product..."
+                required
               />
             </div>
             
@@ -159,7 +178,7 @@ export default function Footer() {
       <div className="footer-wrap">
         <div className="footer-content">
           <span>© {new Date().getFullYear()} Vinay Vamshee. Crafted with passion.</span>
-          <span style={{ fontFamily: 'var(--font-mono)' }}>MERN & Product Engineering</span>
+          <span style={{ fontFamily: 'var(--font-mono)' }}>Full-Stack SaaS &amp; Salesforce Engineering</span>
         </div>
       </div>
     </div>

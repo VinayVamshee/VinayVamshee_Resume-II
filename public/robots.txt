@@ -3,4 +3,4 @@ User-agent: *
 Disallow:
 Allow: /
 
-Sitemap: https://vinayvamshee.com/sitemap.xml
+Sitemap: https://vinayvamsheeresume.vercel.app/sitemap.xml

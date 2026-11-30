@@ -1,17 +1,17 @@
-import React, { useEffect, useRef } from 'react';
-import { 
-  FaSalesforce, 
-  FaReact, 
-  FaNodeJs, 
-  FaJs, 
-  FaHtml5, 
-  FaPython, 
+import React, { useEffect, useRef, useMemo } from 'react';
+import {
+  FaSalesforce,
+  FaReact,
+  FaNodeJs,
+  FaJs,
+  FaHtml5,
+  FaPython,
   FaCloud,
   FaDatabase
 } from 'react-icons/fa';
-import { 
-  SiMongodb, 
-  SiExpress 
+import {
+  SiMongodb,
+  SiExpress
 } from 'react-icons/si';
 
 const TECH_ITEMS = [
@@ -27,34 +27,40 @@ const TECH_ITEMS = [
   { id: 'database', name: 'Database / SQL', icon: <FaDatabase />, color: '#c084fc', glow: 'rgba(192, 132, 252, 0.9)' }
 ];
 
-const GLOW_RADIUS = 310; // Radius in pixels around portrait center for proximity glow
+const GLOW_RADIUS = 310;
 
 export default function FloatingTechGalaxy() {
   const containerRef = useRef(null);
   const elementsRef = useRef([]);
 
+  const isTouchOrMobile = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return coarse || window.innerWidth <= 768;
+  }, []);
+
+  const visibleItems = useMemo(
+    () => (isTouchOrMobile ? TECH_ITEMS.slice(0, 5) : TECH_ITEMS),
+    [isTouchOrMobile]
+  );
+
   useEffect(() => {
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Initialize randomized states for each tech item
-    const particles = TECH_ITEMS.map((item, index) => {
-      // Scramble positions randomly across the viewport on mount/refresh
-      const x = Math.random() * (width - 160) + 30;
-      const y = Math.random() * (height - 140) + 70;
-
-      // Randomized velocity vector (X and Y axes drift)
-      const speed = 0.25 + Math.random() * 0.45;
+    const particles = visibleItems.map((item) => {
+      const x = Math.random() * Math.max(80, width - 160) + 20;
+      const y = Math.random() * Math.max(120, height - 140) + 60;
+      const speed = isTouchOrMobile ? 0.16 + Math.random() * 0.2 : 0.25 + Math.random() * 0.45;
       const angle = Math.random() * Math.PI * 2;
-      const vx = Math.cos(angle) * speed;
-      const vy = Math.sin(angle) * speed;
 
       return {
         ...item,
         x,
         y,
-        vx,
-        vy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
         isDragging: false,
         dragOffsetX: 0,
         dragOffsetY: 0,
@@ -64,18 +70,28 @@ export default function FloatingTechGalaxy() {
       };
     });
 
+    // Place initial positions once for reduced motion
+    particles.forEach((p, idx) => {
+      const el = elementsRef.current[idx];
+      if (el) {
+        el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+      }
+    });
+
+    if (reducedMotion) {
+      return undefined;
+    }
+
     let animationFrameId;
 
     const tick = () => {
       const currentWidth = window.innerWidth;
       const currentHeight = window.innerHeight;
 
-      // Find Home Portrait Anchor if present
       const portraitEl = document.getElementById('home-portrait-anchor');
       let portraitCenter = null;
       if (portraitEl) {
         const pRect = portraitEl.getBoundingClientRect();
-        // Only consider if on screen
         if (pRect.bottom > 0 && pRect.top < currentHeight) {
           portraitCenter = {
             x: pRect.left + pRect.width / 2,
@@ -89,11 +105,9 @@ export default function FloatingTechGalaxy() {
         if (!el) return;
 
         if (!p.isDragging) {
-          // Floating motion along X and Y axes
           p.x += p.vx;
           p.y += p.vy;
 
-          // Boundary bouncing across entire viewport
           const elWidth = el.offsetWidth || 130;
           const elHeight = el.offsetHeight || 42;
 
@@ -114,7 +128,6 @@ export default function FloatingTechGalaxy() {
           }
         }
 
-        // Check proximity to Vinay's home portrait
         let isNear = false;
         if (portraitCenter) {
           const itemCenterX = p.x + (el.offsetWidth || 130) / 2;
@@ -131,7 +144,6 @@ export default function FloatingTechGalaxy() {
           el.classList.toggle('is-far', !isNear);
         }
 
-        // Apply hardware-accelerated transform
         el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
       });
 
@@ -140,66 +152,64 @@ export default function FloatingTechGalaxy() {
 
     animationFrameId = requestAnimationFrame(tick);
 
-    // Pointer handlers for dragging
-    const handlePointerDown = (e, idx) => {
-      const p = particles[idx];
-      if (!p) return;
-      p.isDragging = true;
-      p.dragOffsetX = e.clientX - p.x;
-      p.dragOffsetY = e.clientY - p.y;
-      p.lastDragX = e.clientX;
-      p.lastDragY = e.clientY;
-
-      const onPointerMove = (moveEvent) => {
-        if (!p.isDragging) return;
-        p.x = moveEvent.clientX - p.dragOffsetX;
-        p.y = moveEvent.clientY - p.dragOffsetY;
-
-        // Impart mouse momentum
-        const deltaX = moveEvent.clientX - p.lastDragX;
-        const deltaY = moveEvent.clientY - p.lastDragY;
-        p.vx = Math.max(-1.5, Math.min(1.5, deltaX * 0.3 || (Math.random() - 0.5) * 0.5));
-        p.vy = Math.max(-1.5, Math.min(1.5, deltaY * 0.3 || (Math.random() - 0.5) * 0.5));
-
-        p.lastDragX = moveEvent.clientX;
-        p.lastDragY = moveEvent.clientY;
-      };
-
-      const onPointerUp = () => {
-        p.isDragging = false;
-        // Ensure floating is always on
-        if (Math.abs(p.vx) < 0.2) p.vx = (Math.random() > 0.5 ? 1 : -1) * (0.3 + Math.random() * 0.3);
-        if (Math.abs(p.vy) < 0.2) p.vy = (Math.random() > 0.5 ? 1 : -1) * (0.3 + Math.random() * 0.3);
-
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
-      };
-
-      window.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerUp);
-    };
-
-    // Attach pointerdown to DOM nodes
     const cleanups = [];
-    particles.forEach((_, idx) => {
-      const el = elementsRef.current[idx];
-      if (!el) return;
-      const downHandler = (e) => handlePointerDown(e, idx);
-      el.addEventListener('pointerdown', downHandler);
-      cleanups.push(() => el.removeEventListener('pointerdown', downHandler));
-    });
+    if (!isTouchOrMobile) {
+      const handlePointerDown = (e, idx) => {
+        const p = particles[idx];
+        if (!p) return;
+        p.isDragging = true;
+        p.dragOffsetX = e.clientX - p.x;
+        p.dragOffsetY = e.clientY - p.y;
+        p.lastDragX = e.clientX;
+        p.lastDragY = e.clientY;
+
+        const onPointerMove = (moveEvent) => {
+          if (!p.isDragging) return;
+          p.x = moveEvent.clientX - p.dragOffsetX;
+          p.y = moveEvent.clientY - p.dragOffsetY;
+
+          const deltaX = moveEvent.clientX - p.lastDragX;
+          const deltaY = moveEvent.clientY - p.lastDragY;
+          p.vx = Math.max(-1.5, Math.min(1.5, deltaX * 0.3 || (Math.random() - 0.5) * 0.5));
+          p.vy = Math.max(-1.5, Math.min(1.5, deltaY * 0.3 || (Math.random() - 0.5) * 0.5));
+
+          p.lastDragX = moveEvent.clientX;
+          p.lastDragY = moveEvent.clientY;
+        };
+
+        const onPointerUp = () => {
+          p.isDragging = false;
+          if (Math.abs(p.vx) < 0.2) p.vx = (Math.random() > 0.5 ? 1 : -1) * (0.3 + Math.random() * 0.3);
+          if (Math.abs(p.vy) < 0.2) p.vy = (Math.random() > 0.5 ? 1 : -1) * (0.3 + Math.random() * 0.3);
+
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerUp);
+          window.removeEventListener('pointercancel', onPointerUp);
+        };
+
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
+      };
+
+      particles.forEach((_, idx) => {
+        const el = elementsRef.current[idx];
+        if (!el) return;
+        const downHandler = (e) => handlePointerDown(e, idx);
+        el.addEventListener('pointerdown', downHandler);
+        cleanups.push(() => el.removeEventListener('pointerdown', downHandler));
+      });
+    }
 
     return () => {
       cancelAnimationFrame(animationFrameId);
-      cleanups.forEach(c => c());
+      cleanups.forEach((c) => c());
     };
-  }, []);
+  }, [visibleItems, isTouchOrMobile]);
 
   return (
     <div className="global-floating-tech-galaxy" ref={containerRef} aria-hidden="true">
-      {TECH_ITEMS.map((item, idx) => (
+      {visibleItems.map((item, idx) => (
         <div
           key={item.id}
           ref={(el) => (elementsRef.current[idx] = el)}
@@ -207,6 +217,7 @@ export default function FloatingTechGalaxy() {
           style={{
             '--badge-color': item.color,
             '--badge-glow': item.glow,
+            pointerEvents: isTouchOrMobile ? 'none' : 'auto',
           }}
         >
           <span className="global-badge-icon">{item.icon}</span>

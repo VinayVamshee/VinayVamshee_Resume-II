@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="CBT Offline Desktop Examination Platform">
+  <defs>
+    <linearGradient id="cbtBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0f17" />
+      <stop offset="100%" stop-color="#131926" />
+    </linearGradient>
+    <linearGradient id="cbtAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="100%" stop-color="#4facfe" />
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#cbtBg)" />
+  <rect x="44" y="44" width="1192" height="632" rx="22" fill="#101521" stroke="#243047" stroke-width="2" />
+  <rect x="44" y="44" width="1192" height="64" rx="22" fill="#151d2e" />
+  <circle cx="84" cy="76" r="8" fill="#ff5f56" />
+  <circle cx="110" cy="76" r="8" fill="#ffbd2e" />
+  <circle cx="136" cy="76" r="8" fill="#27c93f" />
+  <text x="174" y="82" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="18">CBT Desktop Master &amp; Exam LAN</text>
+  <rect x="92" y="148" width="520" height="44" rx="10" fill="rgba(0,242,254,0.12)" stroke="rgba(0,242,254,0.35)" />
+  <text x="114" y="176" fill="#00f2fe" font-family="ui-monospace, Menlo, monospace" font-size="17">ELECTRON • EMBEDDED DB • OFFLINE LAN</text>
+  <text x="92" y="256" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="44">Computer-Based Testing</text>
+  <text x="92" y="302" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="22">Invigilator Master Console &amp; Student Exam Client</text>
+  <g transform="translate(92, 355)">
+    <rect width="340" height="250" rx="16" fill="#161f30" stroke="#26344f" />
+    <text x="26" y="46" fill="#00f2fe" font-family="ui-monospace, Menlo, monospace" font-size="15">INVIGILATOR MONITOR</text>
+    <rect x="26" y="72" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">LAN Session Live Heartbeats</text>
+    <rect x="26" y="122" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="146" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">PC Reassignment &amp; Time Control</text>
+    <rect x="26" y="172" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="196" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Signed Device License Check</text>
+  </g>
+  <g transform="translate(466, 355)">
+    <rect width="340" height="250" rx="16" fill="#161f30" stroke="#26344f" />
+    <text x="26" y="46" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="15">STUDENT WORKSPACE</text>
+    <rect x="26" y="72" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Synced Countdown &amp; Palette</text>
+    <rect x="26" y="122" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="146" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Durable Local Answer Autosave</text>
+    <rect x="26" y="172" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="196" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Virtual Calculator &amp; Guardrails</text>
+  </g>
+  <g transform="translate(840, 355)">
+    <rect width="340" height="250" rx="16" fill="#161f30" stroke="#26344f" />
+    <text x="26" y="46" fill="#a855f7" font-family="ui-monospace, Menlo, monospace" font-size="15">SYNC &amp; REPORTS</text>
+    <rect x="26" y="72" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="96" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Instant Merit &amp; PDF Scorecards</text>
+    <rect x="26" y="122" width="288" height="36" rx="8" fill="#1e293b" />
+    <text x="42" y="146" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16">Offline-First Cloud Sync Queue</text>
+    <rect x="26" y="172" width="288" height="36" rx="8" fill="url(#cbtAccent)" opacity="0.2" />
+    <text x="42" y="196" fill="#00f2fe" font-family="system-ui, sans-serif" font-weight="600" font-size="16">Windows NSIS &amp; macOS Installers</text>
+  </g>
+</svg>

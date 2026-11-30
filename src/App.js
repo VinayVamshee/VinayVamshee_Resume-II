@@ -1,10 +1,9 @@
 import './App.css';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import ReactGA from 'react-ga4';
 import Lenis from 'lenis';
 import { HelmetProvider } from 'react-helmet-async';
-import { onCLS, onFID, onFCP, onLCP, onTTFB } from 'web-vitals';
+import { initWebVitals, trackPageView } from './analytics';
 
 import Menu from './Components/Menu';
 import FloatingTechGalaxy from './Components/FloatingTechGalaxy';
@@ -14,39 +13,18 @@ import Projects from './Components/Projects';
 import ProjectInfo from './Components/ProjectInfo';
 import Footer from './Components/Footer';
 
-const TRACKING_ID = process.env.TRACKING_ID;
-if (TRACKING_ID) {
-  ReactGA.initialize(TRACKING_ID);
-}
-
-// Core Web Vitals monitoring with GA4
-const sendWebVitals = (metric) => {
-  if (TRACKING_ID) {
-    ReactGA.event(metric.name, {
-      value: Math.round(metric.value),
-      event_category: 'web_vitals',
-      event_label: metric.id,
-      non_interaction: true,
-    });
-  }
-};
-
-if (TRACKING_ID) {
-  onCLS(sendWebVitals);
-  onFID(sendWebVitals);
-  onFCP(sendWebVitals);
-  onLCP(sendWebVitals);
-  onTTFB(sendWebVitals);
-}
+initWebVitals();
 
 function AnalyticsTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    if (TRACKING_ID) {
-      ReactGA.send({ hitType: "pageview", page: location.pathname });
-    }
-  }, [location]);
+    const timerId = window.setTimeout(() => {
+      trackPageView(location.pathname + location.search, document.title);
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, [location.pathname, location.search]);
 
   return null;
 }
