@@ -27,7 +27,8 @@ const TECH_ITEMS = [
   { id: 'database', name: 'Database / SQL', icon: <FaDatabase />, color: '#c084fc', glow: 'rgba(192, 132, 252, 0.9)' }
 ];
 
-const GLOW_RADIUS = 310;
+const DESKTOP_GLOW_RADIUS = 220;
+const MOBILE_GLOW_RADIUS = 135;
 
 export default function FloatingTechGalaxy() {
   const containerRef = useRef(null);
@@ -133,7 +134,8 @@ export default function FloatingTechGalaxy() {
           const itemCenterX = p.x + (el.offsetWidth || 130) / 2;
           const itemCenterY = p.y + (el.offsetHeight || 42) / 2;
           const dist = Math.hypot(itemCenterX - portraitCenter.x, itemCenterY - portraitCenter.y);
-          if (dist <= GLOW_RADIUS) {
+          const radius = isTouchOrMobile ? MOBILE_GLOW_RADIUS : DESKTOP_GLOW_RADIUS;
+          if (dist <= radius) {
             isNear = true;
           }
         }

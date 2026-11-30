@@ -604,6 +604,7 @@ export default function Projects() {
   const [websites] = useState(projectsData);
   const [expandedCards, setExpandedCards] = useState({});
   const [activeCategory, setActiveCategory] = useState('all');
+  const [slideIndices, setSlideIndices] = useState({});
 
   const filteredWebsites =
     activeCategory === 'all'
@@ -613,6 +614,25 @@ export default function Projects() {
   const handleNavigate = (projectData) => {
     trackProjectOpen(projectData.id, projectData.name);
     navigate(`/project/${projectData.id}`, { state: { project: projectData } });
+  };
+
+  const stepSlide = (e, projectId, total, delta) => {
+    e.stopPropagation();
+    setSlideIndices((prev) => {
+      const current = prev[projectId] || 0;
+      return {
+        ...prev,
+        [projectId]: (current + delta + total) % total
+      };
+    });
+  };
+
+  const selectSlide = (e, projectId, idx) => {
+    e.stopPropagation();
+    setSlideIndices((prev) => ({
+      ...prev,
+      [projectId]: idx
+    }));
   };
 
   const toggleUnderHood = (e, id) => {
@@ -705,122 +725,226 @@ export default function Projects() {
           </div>
 
           <div className="projects-container">
-            {filteredWebsites.map((project) => {
-              const isExpanded = Boolean(expandedCards[project.id]);
-              const isFeatured =
-                activeCategory === 'all' && (project.id === 'SSS' || project.id === 'RRR-SECR');
-              const addressBarText = project.liveUrl
-                ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
-                : `project/${project.id.toLowerCase()}`;
-              const statusKind = project.liveUrl
-                ? 'live'
-                : project.id === 'Helmet'
-                  ? 'patent'
-                  : 'private';
+            <AnimatePresence mode="popLayout">
+              {filteredWebsites.map((project) => {
+                const isExpanded = Boolean(expandedCards[project.id]);
+                const isFeatured =
+                  activeCategory === 'all' && (project.id === 'SSS' || project.id === 'RRR-SECR');
+                const projectImages = [project.imageSrc, ...(project.moreImages || [])].filter(Boolean);
+                const activeSlideIdx = Math.min(slideIndices[project.id] || 0, Math.max(projectImages.length - 1, 0));
+                const activeImageSrc = projectImages[activeSlideIdx] || project.imageSrc;
 
-              return (
-                <motion.div
-                  className={isFeatured ? 'project-section-card is-featured' : 'project-section-card'}
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                  onMouseMove={handleCardPointerMove}
-                  onClick={() => handleNavigate(project)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="project-spotlight" aria-hidden="true" />
-                  <div
-                    className="project-glow"
-                    style={{ background: `radial-gradient(circle, ${project.colorGlow} 0%, transparent 60%)` }}
-                  />
+                const frameKind =
+                  project.id === 'CBT'
+                    ? 'desktop'
+                    : project.id === 'Helmet'
+                      ? 'patent'
+                      : project.id === 'ABC'
+                        ? 'private-web'
+                        : 'web';
 
-                  <div className="project-details-left">
-                    <div className="project-status-row">
-                      <span className={`project-status-dot is-${statusKind}`} aria-hidden="true" />
-                      <span className="project-label">{project.tag}</span>
-                    </div>
-                    <h3 className="project-name">{project.name}</h3>
-                    <p className="project-desc-short">{project.brief}</p>
+                const addressBarText =
+                  frameKind === 'desktop'
+                    ? 'CBT Exam Client.app • Offline LAN'
+                    : frameKind === 'patent'
+                      ? 'Indian Patent App • 202541127889'
+                      : frameKind === 'private-web'
+                        ? 'Private Retail & Ledger System'
+                        : project.liveUrl
+                          ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+                          : `project/${project.id.toLowerCase()}`;
 
-                    <div className="project-features-list">
-                      {project.highlights &&
-                        project.highlights.map((highlight, index) => (
-                          <div className="project-feat" key={index}>
-                            <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                              <path
-                                d="M11.4669 3.72684C11.7175 3.91484 11.7686 4.27197 11.5806 4.52258L6.83059 10.8559C6.73778 10.9797 6.59628 11.0565 6.44211 11.0664C6.28794 11.0763 6.13651 11.0182 6.02647 10.9082L3.52647 8.40816C3.33121 8.2129 3.33121 7.89632 3.52647 7.70106C3.72173 7.50579 4.03831 7.50579 4.23358 7.70106L6.29903 9.76651L10.6712 3.93708C10.8592 3.68647 11.2163 3.63536 11.4669 3.72684Z"
-                                fill="currentColor"
-                                fillRule="evenodd"
-                                clipRule="evenodd"
-                              ></path>
-                            </svg>
-                            <span>{highlight}</span>
-                          </div>
-                        ))}
-                    </div>
+                const statusKind = project.liveUrl
+                  ? 'live'
+                  : project.id === 'Helmet'
+                    ? 'patent'
+                    : 'private';
 
-                    <AnimatePresence initial={false}>
-                      {isExpanded && project.underTheHood && (
-                        <motion.div
-                          className="under-hood-panel"
-                          initial={{ opacity: 0, y: -6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                          onClick={(e) => e.stopPropagation()}
+                return (
+                  <motion.div
+                    className={isFeatured ? 'project-section-card is-featured' : 'project-section-card'}
+                    key={project.id}
+                    layout
+                    initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
+                    transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                    onMouseMove={handleCardPointerMove}
+                    onClick={() => handleNavigate(project)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="project-spotlight" aria-hidden="true" />
+                    <div
+                      className="project-glow"
+                      style={{ background: `radial-gradient(circle, ${project.colorGlow} 0%, transparent 60%)` }}
+                    />
+
+                    <div className="project-details-left">
+                      <div className="project-status-row">
+                        <span className={`project-status-dot is-${statusKind}`} aria-hidden="true" />
+                        <span className="project-label">{project.tag}</span>
+                      </div>
+                      <h3 className="project-name">{project.name}</h3>
+                      <p className="project-desc-short">{project.brief}</p>
+
+                      <div className="project-features-list">
+                        {project.highlights &&
+                          project.highlights.map((highlight, index) => (
+                            <div className="project-feat" key={index}>
+                              <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path
+                                  d="M11.4669 3.72684C11.7175 3.91484 11.7686 4.27197 11.5806 4.52258L6.83059 10.8559C6.73778 10.9797 6.59628 11.0565 6.44211 11.0664C6.28794 11.0763 6.13651 11.0182 6.02647 10.9082L3.52647 8.40816C3.33121 8.2129 3.33121 7.89632 3.52647 7.70106C3.72173 7.50579 4.03831 7.50579 4.23358 7.70106L6.29903 9.76651L10.6712 3.93708C10.8592 3.68647 11.2163 3.63536 11.4669 3.72684Z"
+                                  fill="currentColor"
+                                  fillRule="evenodd"
+                                  clipRule="evenodd"
+                                ></path>
+                              </svg>
+                              <span>{highlight}</span>
+                            </div>
+                          ))}
+                      </div>
+
+                      <AnimatePresence initial={false}>
+                        {isExpanded && project.underTheHood && (
+                          <motion.div
+                            className="under-hood-panel"
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="under-hood-stack">{project.underTheHood.stackLine}</div>
+                            <ul className="under-hood-list">
+                              {project.underTheHood.bullets.map((bullet, idx) => (
+                                <li key={idx}>{bullet}</li>
+                              ))}
+                            </ul>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      <div className="project-cta-row">
+                        <button
+                          type="button"
+                          className="under-hood-toggle"
+                          aria-expanded={isExpanded}
+                          onClick={(e) => toggleUnderHood(e, project.id)}
                         >
-                          <div className="under-hood-stack">{project.underTheHood.stackLine}</div>
-                          <ul className="under-hood-list">
-                            {project.underTheHood.bullets.map((bullet, idx) => (
-                              <li key={idx}>{bullet}</li>
-                            ))}
-                          </ul>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <div className="project-cta-row">
-                      <button
-                        type="button"
-                        className="under-hood-toggle"
-                        aria-expanded={isExpanded}
-                        onClick={(e) => toggleUnderHood(e, project.id)}
-                      >
-                        {isExpanded ? 'Hide tech overview ▴' : 'Tech overview ▾'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        style={{ border: 'none', background: 'transparent', padding: '0', textDecoration: 'underline' }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleNavigate(project);
-                        }}
-                      >
-                        View Details →
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="project-mockup-right">
-                    <div className="browser-frame">
-                      <div className="browser-header">
-                        <div className="browser-dot red" />
-                        <div className="browser-dot yellow" />
-                        <div className="browser-dot green" />
-                        <div className="browser-address">{addressBarText}</div>
-                      </div>
-                      <div className="browser-content">
-                        <img src={project.imageSrc} alt={project.name} className="browser-img" />
+                          {isExpanded ? 'Hide tech overview ▴' : 'Tech overview ▾'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ border: 'none', background: 'transparent', padding: '0', textDecoration: 'underline' }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleNavigate(project);
+                          }}
+                        >
+                          View Details →
+                        </button>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+
+                    <div className="project-mockup-right">
+                      <div className={`browser-frame frame-kind-${frameKind}`}>
+                        <div className="browser-header">
+                          {frameKind === 'desktop' ? (
+                            <span className="frame-platform-badge is-desktop" aria-hidden="true">
+                              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                                <path d="M5.5 13.5H10.5M8 11.5V13.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                              </svg>
+                              Win/Mac
+                            </span>
+                          ) : frameKind === 'patent' ? (
+                            <span className="frame-platform-badge is-patent" aria-hidden="true">
+                              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                <path d="M8 1.5L13.5 3.8V7.6C13.5 10.9 11.2 13.6 8 14.5C4.8 13.6 2.5 10.9 2.5 7.6V3.8L8 1.5Z" stroke="currentColor" strokeWidth="1.4" />
+                              </svg>
+                              Patent
+                            </span>
+                          ) : (
+                            <div className="browser-dots-group" aria-hidden="true">
+                              <div className="browser-dot red" />
+                              <div className="browser-dot yellow" />
+                              <div className="browser-dot green" />
+                            </div>
+                          )}
+
+                          <div className="browser-address">
+                            {frameKind === 'private-web' && (
+                              <svg className="address-lock-icon" width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+                                <path d="M5 7V5C5 3.34 6.34 2 8 2C9.66 2 11 3.34 11 5V7" stroke="currentColor" strokeWidth="1.5" />
+                              </svg>
+                            )}
+                            <span className="browser-address-text">{addressBarText}</span>
+                          </div>
+
+                          {projectImages.length > 1 && (
+                            <div className="browser-slide-controls" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="browser-slide-btn"
+                                aria-label={`Previous ${project.name} screenshot`}
+                                onClick={(e) => stepSlide(e, project.id, projectImages.length, -1)}
+                              >
+                                ‹
+                              </button>
+                              <span className="browser-slide-count">
+                                {activeSlideIdx + 1}/{projectImages.length}
+                              </span>
+                              <button
+                                type="button"
+                                className="browser-slide-btn"
+                                aria-label={`Next ${project.name} screenshot`}
+                                onClick={(e) => stepSlide(e, project.id, projectImages.length, 1)}
+                              >
+                                ›
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="browser-content">
+                          <AnimatePresence mode="wait">
+                            <motion.img
+                              key={activeImageSrc}
+                              src={activeImageSrc}
+                              alt={`${project.name} screen ${activeSlideIdx + 1}`}
+                              className="browser-img"
+                              initial={{ opacity: 0.4, scale: 1.015 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0.4 }}
+                              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                            />
+                          </AnimatePresence>
+
+                          {projectImages.length > 1 && (
+                            <div className="preview-dots-bar" onClick={(e) => e.stopPropagation()}>
+                              {projectImages.slice(0, 6).map((_, dotIdx) => (
+                                <button
+                                  key={dotIdx}
+                                  type="button"
+                                  aria-label={`View snapshot ${dotIdx + 1}`}
+                                  className={dotIdx === activeSlideIdx ? 'preview-dot is-active' : 'preview-dot'}
+                                  onClick={(e) => selectSlide(e, project.id, dotIdx)}
+                                />
+                              ))}
+                              {projectImages.length > 6 && (
+                                <span className="preview-dot-more">+{projectImages.length - 6}</span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </motion.div>
       </div>

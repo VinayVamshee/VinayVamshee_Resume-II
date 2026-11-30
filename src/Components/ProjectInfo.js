@@ -2,6 +2,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { trackProjectOpen } from '../analytics';
 import { projectsData } from './Projects';
 
 function inferMilestonePhase(activity, index, total) {
@@ -296,9 +297,12 @@ export default function ProjectInfo() {
             {allImages.length > 1 && <p className="gallery-swipe-hint">Swipe snapshots →</p>}
             <div className="gallery-grid">
               {allImages.map((img, index) => (
-                <div
+                <motion.div
                   className="gallery-card"
                   key={index}
+                  whileHover={{ y: -4, scale: 1.01 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => {
                     setIsOpen(true);
                     setCurrentImageIndex(index);
@@ -306,7 +310,10 @@ export default function ProjectInfo() {
                   style={{ cursor: 'pointer' }}
                 >
                   <img src={img} alt={`${project.name} view ${index + 1}`} className="gallery-img" />
-                </div>
+                  <span className="gallery-index-pill" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </motion.div>
               ))}
             </div>
           </motion.div>
@@ -426,6 +433,52 @@ export default function ProjectInfo() {
               )}
             </motion.div>
           </div>
+
+          {/* Next / Previous Platform Switcher */}
+          {(() => {
+            const curIdx = projectsData.findIndex((p) => p.id === project.id);
+            if (curIdx === -1 || projectsData.length < 2) return null;
+            const prevProj = projectsData[(curIdx - 1 + projectsData.length) % projectsData.length];
+            const nextProj = projectsData[(curIdx + 1) % projectsData.length];
+
+            return (
+              <motion.nav
+                className="detail-pager-nav"
+                aria-label="Browse other platforms"
+                variants={itemVariants}
+              >
+                <button
+                  type="button"
+                  className="detail-pager-card prev"
+                  onClick={() => {
+                    trackProjectOpen(prevProj.id, prevProj.name);
+                    navigate(`/project/${prevProj.id}`, { state: { project: prevProj } });
+                  }}
+                >
+                  <img src={prevProj.imageSrc} alt="" className="detail-pager-thumb" aria-hidden="true" />
+                  <div className="detail-pager-meta">
+                    <span className="detail-pager-dir">← Previous Platform</span>
+                    <span className="detail-pager-name">{prevProj.name}</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="detail-pager-card next"
+                  onClick={() => {
+                    trackProjectOpen(nextProj.id, nextProj.name);
+                    navigate(`/project/${nextProj.id}`, { state: { project: nextProj } });
+                  }}
+                >
+                  <div className="detail-pager-meta">
+                    <span className="detail-pager-dir">Next Platform →</span>
+                    <span className="detail-pager-name">{nextProj.name}</span>
+                  </div>
+                  <img src={nextProj.imageSrc} alt="" className="detail-pager-thumb" aria-hidden="true" />
+                </button>
+              </motion.nav>
+            );
+          })()}
         </motion.div>
 
         {/* Touch-friendly Lightbox Modal */}
