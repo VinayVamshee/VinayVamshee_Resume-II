@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
+import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt, FaInstagram, FaYoutube } from 'react-icons/fa';
 import emailjs from '@emailjs/browser';
 import { trackContactFormSubmit, trackDownloadCV } from '../analytics';
 import vinayvamsheeResume from './Vinay Vamshee Resume.pdf';
@@ -95,6 +95,22 @@ export default function Footer() {
               <div className="contact-channel-details">
                 <span className="contact-channel-label">GitHub</span>
                 <span className="contact-channel-val">View GitHub Profile →</span>
+              </div>
+            </a>
+
+            <a href="https://www.instagram.com/vinayvamshee/" target="_blank" rel="noopener noreferrer" className="contact-channel-item">
+              <FaInstagram className="contact-channel-icon" />
+              <div className="contact-channel-details">
+                <span className="contact-channel-label">Instagram</span>
+                <span className="contact-channel-val">@vinayvamshee →</span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@SSS-SchoolScholasticSystem" target="_blank" rel="noopener noreferrer" className="contact-channel-item">
+              <FaYoutube className="contact-channel-icon" />
+              <div className="contact-channel-details">
+                <span className="contact-channel-label">YouTube Channel</span>
+                <span className="contact-channel-val">SSS Video Channel →</span>
               </div>
             </a>
 

@@ -19,7 +19,7 @@ import { trackDownloadCV } from '../analytics';
 import vinayvamsheeResume from './Vinay Vamshee Resume.pdf';
 import vinayvamshee from './Images/VinayVamshee.png';
 
-// Run fresh on initial load/reload; skip when returning inside the SPA
+// Run fresh on initial load/reload; skip when navigating back inside the SPA
 let introPlayedThisVisit = false;
 
 function checkReducedMotion() {
@@ -36,10 +36,13 @@ function getViewportMode() {
   return 'desktop';
 }
 
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
 /**
  * Single-DOM character reveal: reserves exact line wrapping via CSS `visibility: hidden`
  * on untyped glyphs and places a zero-width caret right after the active glyph.
- * Never duplicates text layers and never remounts when animation completes.
  */
 function RevealText({ text, active, instant, speedMs = 24, delayMs = 0, showCaret = true }) {
   const [count, setCount] = useState(() => (instant ? text.length : 0));
@@ -139,7 +142,19 @@ function RevealText({ text, active, instant, speedMs = 24, delayMs = 0, showCare
   );
 }
 
-function StudioCursor({ cursor, target, isClicking, origin, introRunId, step, wrapperW, wrapperH }) {
+function StudioCursor({
+  cursor,
+  target,
+  isClicking,
+  origin,
+  introRunId,
+  step,
+  wrapperW,
+  wrapperH,
+  dragX,
+  dragY,
+  isFetching
+}) {
   const endX = Array.isArray(target.x) ? target.x[target.x.length - 1] : target.x;
   const endY = Array.isArray(target.y) ? target.y[target.y.length - 1] : target.y;
   const flipRight = endX > wrapperW - 118;
@@ -148,10 +163,40 @@ function StudioCursor({ cursor, target, isClicking, origin, introRunId, step, wr
   const cursorClass = [
     'blueprint-cursor',
     flipRight ? 'is-flipped-right' : '',
-    flipBottom ? 'is-flipped-bottom' : ''
+    flipBottom ? 'is-flipped-bottom' : '',
+    isFetching ? 'is-carrying-badge' : ''
   ]
     .filter(Boolean)
     .join(' ');
+
+  if (isFetching && dragX && dragY) {
+    return (
+      <motion.div
+        className={cursorClass}
+        style={{ '--cursor-accent': cursor.color, x: dragX, y: dragY }}
+        animate={{ scale: isClicking ? 0.85 : 1 }}
+        exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.25 } }}
+      >
+        <svg
+          className="blueprint-cursor-svg"
+          width="20"
+          height="22"
+          viewBox="0 0 20 22"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M2.5 1.8L17.4 10.6L10.3 12.2L7.3 19.2L2.5 1.8Z"
+            fill={cursor.color}
+            stroke="#09090b"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="blueprint-cursor-tag">{cursor.label}</span>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -215,23 +260,38 @@ const STUDIO_CURSORS = [
   { id: 'motion', label: 'Canvas', color: '#10b981', desktopOnly: true }
 ];
 
+/*
+  Full 21-step multi-agent studio choreography (~11.1s total):
+  0..2   : Center portrait pop -> Name emerge -> Cursors burst & Portrait docks
+  3..6   : Portrait background Card #1 (flat -> tilted -10deg) & Border #2 (flat -> tilted -5deg) align dynamically
+           while Tag & Headline are boxed & typed
+  7..10  : Headline & Subtext styled; Buttons wireframe -> dark fill -> typed -> colorized interactive
+  11..13 : Deeper scroll down onto lower Stats -> 1 container -> splits into 3 cols -> 3 cursors type values
+  14..17 : 3 experimental "wrong" color palette clicks -> 4th click locks Final Cyan/White/Purple + Portrait electric blue fill
+  18..19 : Canvas cursor finds the 2 closest floating background tech cards and drags them sequentially near portrait to glow
+  20     : Release dragged pills into natural float & cursors exit
+*/
 const STEP_SCHEDULE = [
-  [520, 1],
-  [1220, 2],
-  [1780, 3],
-  [2240, 4],
-  [2740, 5],
-  [3260, 6],
-  [3840, 7],
-  [4500, 8],
-  [4960, 9],
-  [5440, 10],
-  [5920, 11],
-  [6380, 12],
-  [6740, 13],
-  [7480, 14],
-  [7940, 15],
-  [8550, 16]
+  [500, 1],
+  [1150, 2],
+  [1700, 3],
+  [2150, 4],
+  [2650, 5],
+  [3180, 6],
+  [3780, 7],
+  [4420, 8],
+  [4880, 9],
+  [5340, 10],
+  [5800, 11],
+  [6320, 12],
+  [6660, 13],
+  [7380, 14],
+  [7800, 15],
+  [8220, 16],
+  [8680, 17],
+  [9180, 18],
+  [10180, 19],
+  [11120, 20]
 ];
 
 export default function Home() {
@@ -241,10 +301,10 @@ export default function Home() {
     introPlayedThisVisit || checkReducedMotion()
   );
   const [step, setStep] = useState(() =>
-    introPlayedThisVisit || checkReducedMotion() ? 16 : 0
+    introPlayedThisVisit || checkReducedMotion() ? 20 : 0
   );
 
-  // Live DOM refs so cursors track actual glyphs across desktop, tablet, and mobile
+  // Live DOM refs so cursors track actual glyphs & cards across viewports
   const wrapperRef = useRef(null);
   const gridRef = useRef(null);
   const tagRef = useRef(null);
@@ -265,6 +325,12 @@ export default function Home() {
   const [targets, setTargets] = useState(null);
   const [dockVector, setDockVector] = useState({ x: 0, y: 0, scale: 1 });
   const timersRef = useRef([]);
+  const fetchRafRef = useRef(null);
+  const fetchedBadgesRef = useRef([]);
+
+  // Lockstep 60fps MotionValues driving the cursor carrying floating space badges
+  const fetchX = useMotionValue(0);
+  const fetchY = useMotionValue(0);
 
   // Desktop subtle 3D spring portrait tilt
   const pointerX = useMotionValue(0);
@@ -273,6 +339,13 @@ export default function Home() {
   const smoothY = useSpring(pointerY, { stiffness: 165, damping: 24 });
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-5, 5]);
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
+
+  const stopFetchRaf = useCallback(() => {
+    if (fetchRafRef.current !== null) {
+      window.cancelAnimationFrame(fetchRafRef.current);
+      fetchRafRef.current = null;
+    }
+  }, []);
 
   const measureGeometry = useCallback(() => {
     const wrapEl = wrapperRef.current;
@@ -326,8 +399,10 @@ export default function Home() {
       stat2Sub: pt(stat2LabelRef.current, 0.65, 0.62),
       stat3Num: pt(stat3NumRef.current, 0.5, 0.52),
       stat3Sub: pt(stat3LabelRef.current, 0.65, 0.62),
-      portraitTL: pt(portraitRef.current, 0.12, 0.14),
-      portraitBR: pt(portraitRef.current, 0.88, 0.88),
+      portraitTL: pt(portraitRef.current, 0.12, 0.16),
+      portraitTR: pt(portraitRef.current, 0.88, 0.18),
+      portraitBL: pt(portraitRef.current, 0.12, 0.84),
+      portraitBR: pt(portraitRef.current, 0.88, 0.86),
       portraitCenter: pt(portraitRef.current, 0.5, 0.52)
     });
 
@@ -348,17 +423,73 @@ export default function Home() {
 
   const finishIntroImmediately = useCallback(() => {
     clearIntroTimers();
+    stopFetchRaf();
+    window.__floatingTechGalaxy?.releaseAllScripted?.();
+    fetchedBadgesRef.current = [];
     introPlayedThisVisit = true;
-    setStep(16);
-  }, [clearIntroTimers]);
+    setStep(20);
+  }, [clearIntroTimers, stopFetchRaf]);
+
+  /**
+   * Lockstep rAF tween: flies Fetcher cursor cleanly to live badge `(badge.centerX, badge.centerY)`,
+   * then drags BOTH cursor and badge synchronously onto `(destViewX, destViewY)` beside portrait.
+   */
+  const runFetchBadgeSequence = useCallback((badge, startCursorWrapper, destViewX, destViewY) => {
+    stopFetchRaf();
+    const wrapEl = wrapperRef.current;
+    const api = window.__floatingTechGalaxy;
+    if (!wrapEl || !api || !badge) return;
+
+    const wRect = wrapEl.getBoundingClientRect();
+    const flyMs = 280;
+    const dragMs = 560;
+    const startViewX = startCursorWrapper.x + wRect.left;
+    const startViewY = startCursorWrapper.y + wRect.top;
+    const t0 = performance.now();
+
+    const frame = (now) => {
+      const elapsed = now - t0;
+      const liveWRect = wrapperRef.current?.getBoundingClientRect() || wRect;
+
+      if (elapsed < flyMs) {
+        const p = easeOutCubic(elapsed / flyMs);
+        const vx = startViewX + (badge.centerX - startViewX) * p;
+        const vy = startViewY + (badge.centerY - startViewY) * p;
+        fetchX.set(vx - liveWRect.left);
+        fetchY.set(vy - liveWRect.top);
+        fetchRafRef.current = window.requestAnimationFrame(frame);
+        return;
+      }
+
+      const dragProgress = Math.min((elapsed - flyMs) / dragMs, 1);
+      const eased = easeOutCubic(dragProgress);
+      const vx = badge.centerX + (destViewX - badge.centerX) * eased;
+      const vy = badge.centerY + (destViewY - badge.centerY) * eased;
+
+      fetchX.set(vx - liveWRect.left);
+      fetchY.set(vy - liveWRect.top);
+      api.setScriptedPosition(badge.id, vx, vy, true);
+
+      if (dragProgress < 1) {
+        fetchRafRef.current = window.requestAnimationFrame(frame);
+      } else {
+        fetchRafRef.current = null;
+      }
+    };
+
+    fetchRafRef.current = window.requestAnimationFrame(frame);
+  }, [fetchX, fetchY, stopFetchRaf]);
 
   const startIntroSequence = useCallback(() => {
     if (checkReducedMotion()) {
       introPlayedThisVisit = true;
-      setStep(16);
+      setStep(20);
       return;
     }
     clearIntroTimers();
+    stopFetchRaf();
+    window.__floatingTechGalaxy?.releaseAllScripted?.();
+    fetchedBadgesRef.current = [];
     measureGeometry();
     setStep(0);
 
@@ -367,27 +498,83 @@ export default function Home() {
         if (nextStep === 2 || nextStep === 6) {
           measureGeometry();
         }
+
+        // Scroll slightly deeper down onto lower Stats section so values + clicks are comfortably visible
         if (nextStep === 11 && statsRef.current && typeof window !== 'undefined') {
           const sRect = statsRef.current.getBoundingClientRect();
-          if (sRect.bottom > window.innerHeight - 16 && typeof window.scrollBy === 'function') {
+          if (sRect.bottom > window.innerHeight - 96 && typeof window.scrollBy === 'function') {
             try {
-              window.scrollBy({
-                top: Math.min(sRect.bottom - window.innerHeight + 60, 220),
-                behavior: 'smooth'
-              });
+              const shift = Math.min(Math.max(sRect.bottom - window.innerHeight + 165, 130), 340);
+              window.scrollBy({ top: shift, behavior: 'smooth' });
             } catch (e) {
-              // Ignore in non-scroll test environments
+              // Ignore in JSDOM
             }
           }
-          window.setTimeout(() => measureGeometry(), 260);
+          window.setTimeout(() => measureGeometry(), 280);
         }
-        if (nextStep === 16) {
+
+        // Step 18: smoothly return viewport toward top so Portrait & 2 glowing cards are framed clearly
+        if (nextStep === 18) {
+          if (typeof window !== 'undefined' && window.scrollY > 16 && typeof window.scrollTo === 'function') {
+            try {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (e) {
+              // Ignore
+            }
+          }
+          window.setTimeout(() => {
+            measureGeometry();
+            const pRect = portraitRef.current?.getBoundingClientRect();
+            const wRect = wrapperRef.current?.getBoundingClientRect();
+            const closest = window.__floatingTechGalaxy?.findClosestTwoToPortrait?.() || [];
+            fetchedBadgesRef.current = closest;
+
+            if (pRect && wRect && closest[0]) {
+              const startWrap = {
+                x: pRect.left - wRect.left + pRect.width * 0.5,
+                y: pRect.top - wRect.top + pRect.height * 0.52
+              };
+              fetchX.set(startWrap.x);
+              fetchY.set(startWrap.y);
+              const destX = Math.max(75, pRect.left + 12);
+              const destY = pRect.top + pRect.height * 0.34;
+              runFetchBadgeSequence(closest[0], startWrap, destX, destY);
+            }
+          }, 220);
+        }
+
+        // Step 19: let Badge #1 glow near portrait while cursor grabs Closest Badge #2 onto opposite side
+        if (nextStep === 19) {
+          const closest = fetchedBadgesRef.current;
+          const pRect = portraitRef.current?.getBoundingClientRect();
+          const wRect = wrapperRef.current?.getBoundingClientRect();
+
+          if (closest[0]) {
+            window.__floatingTechGalaxy?.releaseScripted?.(closest[0].id, -0.1, -0.06);
+          }
+          if (pRect && wRect && closest[1]) {
+            const startWrap = { x: fetchX.get(), y: fetchY.get() };
+            const destX = Math.min((window.innerWidth || 1200) - 75, pRect.right - 14);
+            const destY = pRect.top + pRect.height * 0.56;
+            runFetchBadgeSequence(closest[1], startWrap, destX, destY);
+          }
+        }
+
+        // Step 20: release second badge gently into free float & wrap up intro
+        if (nextStep === 20) {
+          stopFetchRaf();
+          const closest = fetchedBadgesRef.current;
+          if (closest[1]) {
+            window.__floatingTechGalaxy?.releaseScripted?.(closest[1].id, 0.14, 0.08);
+          }
+          fetchedBadgesRef.current = [];
           introPlayedThisVisit = true;
         }
+
         setStep(nextStep);
       }, delay)
     );
-  }, [clearIntroTimers, measureGeometry]);
+  }, [clearIntroTimers, stopFetchRaf, measureGeometry, fetchX, fetchY, runFetchBadgeSequence]);
 
   useLayoutEffect(() => {
     measureGeometry();
@@ -417,16 +604,20 @@ export default function Home() {
   }, [measureGeometry]);
 
   useEffect(() => {
-    if (step === 16 && introRunId === 0) return undefined;
+    if (step === 20 && introRunId === 0) return undefined;
     if (introRunId > 0 || !introPlayedThisVisit) {
       startIntroSequence();
     }
-    return () => clearIntroTimers();
+    return () => {
+      clearIntroTimers();
+      stopFetchRaf();
+      window.__floatingTechGalaxy?.releaseAllScripted?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [introRunId]);
 
   useEffect(() => {
-    if (step === 16) return undefined;
+    if (step === 20) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
         finishIntroImmediately();
@@ -462,14 +653,11 @@ export default function Home() {
     pointerY.set(0);
   };
 
-  const isDone = step >= 16;
+  const isDone = step >= 20;
   const isImmediate = skipOnMount;
   const isCompactLayout = viewportMode !== 'desktop';
 
-  // Component build & paint states
-  const portraitBoxVisible = step >= 2;
-  const portraitPainted = step >= 15;
-
+  // Hero left gates
   const tagBoxVisible = step >= 3;
   const tagTypingActive = step >= 4;
   const tagStyled = step >= 5;
@@ -491,10 +679,62 @@ export default function Home() {
   const statsBoxVisible = step >= 11;
   const statsSplit = step >= 12;
   const statsTypingActive = step >= 13;
-  const statsPainted = step >= 14;
+  const statsPainted = step >= 17;
+  const statsPaletteClass =
+    step < 14
+      ? 'is-wireframe'
+      : step === 14
+        ? 'is-palette-try-1'
+        : step === 15
+          ? 'is-palette-try-2'
+          : step === 16
+            ? 'is-palette-try-3'
+            : 'is-painted';
+
+  const statsClickLabel =
+    step === 14
+      ? 'Try #1: Warm Tone'
+      : step === 15
+        ? 'Try #2: Neon Mint'
+        : step === 16
+          ? 'Try #3: High Contrast'
+          : step === 17
+            ? 'Final ✓ Cyan & Purple'
+            : '';
+
+  // Portrait staged construction gates (person arrives first -> Box 1 upright -> tilt -10° -> Border 2 upright -> tilt -5° -> color fill)
+  const portraitVisible = step >= 2;
+  const portraitCardSpawned = step >= 3;
+  const portraitCardTilted = step >= 4;
+  const portraitOutlineSpawned = step >= 5;
+  const portraitOutlineTilted = step >= 6;
+  const portraitPainted = step >= 17;
+
+  const portraitClasses = [
+    'out-of-box-wrapper',
+    'figma-box',
+    portraitVisible && !portraitPainted ? 'is-wireframe' : '',
+    portraitVisible && !portraitCardSpawned ? 'is-card-hidden' : '',
+    portraitCardSpawned && !portraitCardTilted ? 'is-card-flat' : '',
+    portraitVisible && !portraitOutlineSpawned ? 'is-outline-hidden' : '',
+    portraitOutlineSpawned && !portraitOutlineTilted ? 'is-outline-flat' : '',
+    portraitPainted && (step === 17 || step === 18 || step === 19) ? 'is-color-flash' : '',
+    step === 4 || step === 6 || step === 17 ? 'is-tap-react' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const portraitToast =
+    step === 4
+      ? 'Card Tilt: -10°'
+      : step === 6
+        ? 'Border Tilt: -5°'
+        : step === 17
+          ? 'Accent: Electric Blue'
+          : '';
 
   const showCenterPortal = step <= 2;
-  const showCursors = step >= 2 && step <= 15 && targets !== null;
+  const showCursors = step >= 2 && step <= 19 && targets !== null;
 
   const getCursorState = (id) => {
     if (!targets) return { target: { x: 0, y: 0, opacity: 0 }, clicking: false };
@@ -529,11 +769,20 @@ export default function Home() {
       stat3Num,
       stat3Sub,
       portraitTL,
+      portraitTR,
+      portraitBL,
       portraitBR,
       portraitCenter
     } = targets;
 
+    const isStatClickStep = step >= 14 && step <= 17;
+    const isFetchPhase = step === 18 || step === 19;
+
+    // 1. ARCHITECT (Cyan): Tag -> Desc -> Stats Outer Box -> Stat 1 -> (on compact/mobile: fetches 2 glowing badges!)
     if (id === 'architect') {
+      if (isCompactLayout && isFetchPhase) {
+        return { target: portraitCenter, clicking: false, fetching: true };
+      }
       if (step === 2) return { target: tagTL, clicking: false };
       if (step === 3) return { target: { ...tagBR, dur: 0.4 }, clicking: false };
       if (step === 4) {
@@ -551,7 +800,7 @@ export default function Home() {
       }
       if (step === 7) {
         return {
-          target: { x: [descWriteStart.x, descWriteEnd.x], y: [descWriteStart.y, descWriteEnd.y], dur: 0.56, linear: true },
+          target: { x: [descWriteStart.x, descWriteEnd.x], y: [descWriteStart.y, descWriteEnd.y], dur: 0.54, linear: true },
           clicking: false
         };
       }
@@ -571,15 +820,12 @@ export default function Home() {
           clicking: false
         };
       }
-      if (step === 14) return { target: stat1Num, clicking: true };
-      if (step === 15) {
-        return isCompactLayout
-          ? { target: portraitCenter, clicking: true }
-          : { target: { x: -100, y: -40, opacity: 0 }, clicking: false };
-      }
+      if (isStatClickStep) return { target: stat1Num, clicking: true };
+      if (step >= 18) return { target: { x: -100, y: -40, opacity: 0 }, clicking: false };
       return { target: { x: -100, y: -40, opacity: 0 }, clicking: false };
     }
 
+    // 2. TYPOGRAPHY (Purple): Headline -> Buttons -> Stat 2 (4 clicks)
     if (id === 'type') {
       if (step === 2 || step === 3) return { target: titleTL, clicking: false };
       if (step === 4) {
@@ -612,16 +858,18 @@ export default function Home() {
           clicking: false
         };
       }
-      if (step === 14) return { target: stat2Num, clicking: true };
-      if (step === 15) return { target: { x: -100, y: wrapperH + 50, opacity: 0 }, clicking: false };
-      return { target: { x: titleL1Start.x, y: titleL1Start.y, opacity: 0 }, clicking: false };
+      if (isStatClickStep) return { target: stat2Num, clicking: true };
+      return { target: { x: -100, y: wrapperH + 50, opacity: 0 }, clicking: false };
     }
 
+    // 3. UI BUILDER (Blue): Assists Portrait Tilt (on compact) -> Buttons -> Stat 3 (4 clicks)
     if (id === 'ui') {
       if (step === 2) return { target: isCompactLayout ? portraitTL : descWriteStart, clicking: false };
       if (step === 3) return { target: isCompactLayout ? portraitBR : descTL, clicking: false };
-      if (step === 4) return { target: descWriteStart, clicking: false };
-      if (step === 5 || step === 6 || step === 7) return { target: buttonsTL, clicking: false };
+      if (step === 4) return { target: isCompactLayout ? portraitTR : descWriteStart, clicking: false };
+      if (step === 5) return { target: isCompactLayout ? portraitBL : buttonsTL, clicking: false };
+      if (step === 6) return { target: isCompactLayout ? portraitCenter : buttonsTL, clicking: isCompactLayout };
+      if (step === 7) return { target: buttonsTL, clicking: false };
       if (step === 8) {
         return {
           target: { x: [buttonsTL.x, buttonsBR.x], y: [buttonsTL.y, buttonsBR.y], dur: 0.4 },
@@ -637,16 +885,21 @@ export default function Home() {
           clicking: false
         };
       }
-      if (step === 14) return { target: stat3Num, clicking: true };
-      if (step === 15) return { target: { x: wrapperW + 80, y: wrapperH + 50, opacity: 0 }, clicking: false };
+      if (isStatClickStep) return { target: stat3Num, clicking: true };
       return { target: { x: wrapperW + 80, y: wrapperH + 50, opacity: 0 }, clicking: false };
     }
 
-    // Motion / Canvas (desktop only)
+    // 4. CANVAS (Emerald, desktop): Draws Box 1 -> Tilts -10° -> Draws Border 2 -> Tilts -5° -> Paints Blue -> Fetches 2 closest space badges!
+    if (isFetchPhase) {
+      return { target: portraitCenter, clicking: false, fetching: true };
+    }
     if (step === 2) return { target: portraitTL, clicking: false };
-    if (step >= 3 && step <= 5) return { target: { ...portraitBR, dur: 0.44 }, clicking: false };
-    if (step >= 6 && step <= 14) return { target: portraitCenter, clicking: false };
-    if (step === 15) return { target: portraitCenter, clicking: true };
+    if (step === 3) return { target: { ...portraitBR, dur: 0.42 }, clicking: false };
+    if (step === 4) return { target: portraitTR, clicking: true };
+    if (step === 5) return { target: portraitBL, clicking: false };
+    if (step === 6) return { target: portraitTR, clicking: true };
+    if (step >= 7 && step <= 16) return { target: portraitCenter, clicking: false };
+    if (step === 17) return { target: portraitCenter, clicking: true };
     return { target: { x: wrapperW + 80, y: -40, opacity: 0 }, clicking: false };
   };
 
@@ -707,13 +960,13 @@ export default function Home() {
                         x: dockVector.x,
                         y: dockVector.y,
                         scale: dockVector.scale,
-                        rotate: -6,
+                        rotate: -4,
                         opacity: [1, 1, 0]
                       }
                     : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }
                 }
                 transition={{
-                  duration: step === 2 ? 0.52 : 0.46,
+                  duration: step === 2 ? 0.5 : 0.45,
                   ease: [0.16, 1, 0.3, 1]
                 }}
               >
@@ -749,14 +1002,18 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        {/* Out-of-flow floating Skip / Replay Pill so zero layout shift happens when animation ends */}
+        {/* Out-of-flow floating Skip / Replay Pill */}
         <button
           type="button"
           className={isDone ? 'intro-floating-control is-replay' : 'intro-floating-control'}
-          onClick={isDone ? handleReplayIntro : (e) => {
-            e.stopPropagation();
-            finishIntroImmediately();
-          }}
+          onClick={
+            isDone
+              ? handleReplayIntro
+              : (e) => {
+                  e.stopPropagation();
+                  finishIntroImmediately();
+                }
+          }
           title={isDone ? 'Replay live UI build animation' : 'Skip UI build animation'}
         >
           {isDone ? '↻ Replay Build' : 'Skip Build →'}
@@ -767,7 +1024,7 @@ export default function Home() {
           {showCursors && (
             <div className="blueprint-cursors-layer" aria-hidden="true">
               {visibleCursors.map((cursor) => {
-                const { target, clicking } = getCursorState(cursor.id);
+                const { target, clicking, fetching } = getCursorState(cursor.id);
                 return (
                   <StudioCursor
                     key={`${introRunId}-${cursor.id}`}
@@ -779,6 +1036,9 @@ export default function Home() {
                     step={step}
                     wrapperW={targets.wrapperW}
                     wrapperH={targets.wrapperH}
+                    dragX={fetching ? fetchX : null}
+                    dragY={fetching ? fetchY : null}
+                    isFetching={Boolean(fetching)}
                   />
                 );
               })}
@@ -796,7 +1056,7 @@ export default function Home() {
                 opacity: tagBoxVisible ? 1 : 0,
                 clipPath: tagBoxVisible ? 'inset(-16px -14px -14px -14px)' : 'inset(0 100% 100% 0)'
               }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="figma-node tl" aria-hidden="true" />
               <span className="figma-node tr" aria-hidden="true" />
@@ -824,7 +1084,7 @@ export default function Home() {
                 opacity: titleBoxVisible ? 1 : 0,
                 clipPath: titleBoxVisible ? 'inset(-28px -14px -14px -14px)' : 'inset(0 100% 100% 0)'
               }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="figma-frame-label" aria-hidden="true">
                 {titleStyled ? 'Outfit 900 • Final' : 'Text.Box • Draft Wireframe'}
@@ -866,7 +1126,7 @@ export default function Home() {
                 opacity: descBoxVisible ? 1 : 0,
                 clipPath: descBoxVisible ? 'inset(-22px -12px -12px -12px)' : 'inset(0 100% 100% 0)'
               }}
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="figma-frame-label" aria-hidden="true">
                 Subtext.Block
@@ -943,20 +1203,20 @@ export default function Home() {
 
             <motion.div
               ref={statsRef}
-              className={`hero-stats figma-box${statsBoxVisible && !statsPainted ? ' is-wireframe' : ''}${statsSplit && !statsPainted ? ' is-split' : ''}${statsPainted ? ' is-painted' : ''}${step === 14 ? ' is-tap-react' : ''}`}
+              className={`hero-stats figma-box ${statsPaletteClass}${statsSplit && !statsPainted ? ' is-split' : ''}${step === 14 || step === 16 ? ' is-tap-react' : step === 15 || step === 17 ? ' is-tap-react-alt' : ''}`}
               initial={false}
               animate={{
                 opacity: statsBoxVisible ? 1 : 0,
-                clipPath: statsBoxVisible ? 'inset(-22px -12px -12px -12px)' : 'inset(0 100% 0 0)'
+                clipPath: statsBoxVisible ? 'inset(-24px -12px -12px -12px)' : 'inset(0 100% 0 0)'
               }}
               transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="figma-frame-label" aria-hidden="true">
                 Metrics.Grid • {statsSplit ? '3 Columns' : '1 Container'}
               </span>
-              {step === 14 && (
-                <span className="tap-style-toast" aria-hidden="true">
-                  Theme: Cyan &amp; Purple
+              {statsClickLabel && (
+                <span key={`stat-toast-${step}`} className="tap-style-toast" aria-hidden="true">
+                  {statsClickLabel}
                 </span>
               )}
               <span className="figma-node tl" aria-hidden="true" />
@@ -1000,8 +1260,8 @@ export default function Home() {
                     text="Platforms Built"
                     active={statsTypingActive}
                     instant={isImmediate}
-                    speedMs={22}
-                    delayMs={210}
+                    speedMs={20}
+                    delayMs={190}
                   />
                 </span>
               </div>
@@ -1023,8 +1283,8 @@ export default function Home() {
                     text="Published Patent Application"
                     active={statsTypingActive}
                     instant={isImmediate}
-                    speedMs={14}
-                    delayMs={210}
+                    speedMs={13}
+                    delayMs={190}
                   />
                 </span>
               </div>
@@ -1046,8 +1306,8 @@ export default function Home() {
                     text="Lines in SSS"
                     active={statsTypingActive}
                     instant={isImmediate}
-                    speedMs={22}
-                    delayMs={220}
+                    speedMs={20}
+                    delayMs={200}
                   />
                 </span>
               </div>
@@ -1057,22 +1317,22 @@ export default function Home() {
           <motion.div
             className="hero-right"
             initial={false}
-            animate={{ opacity: portraitBoxVisible ? 1 : 0 }}
-            transition={{ duration: 0.32 }}
+            animate={{ opacity: portraitVisible ? 1 : 0 }}
+            transition={{ duration: 0.3 }}
           >
-            {/* Out of the Box Portrait with 3D spring depth */}
+            {/* Out of the Box Portrait: staged card & outline build + diagonal tilt */}
             <motion.div
               ref={portraitRef}
-              className={`out-of-box-wrapper figma-box${portraitBoxVisible && !portraitPainted ? ' is-wireframe' : ''}${portraitPainted && step === 15 ? ' is-color-flash is-tap-react' : ''}`}
+              className={portraitClasses}
               id="home-portrait-anchor"
               style={{ rotateX, rotateY, transformPerspective: 950 }}
               onPointerMove={handlePortraitPointerMove}
               onPointerLeave={handlePortraitPointerLeave}
             >
               <span className="figma-frame-label" aria-hidden="true">Component.Portrait</span>
-              {step === 15 && (
-                <span className="tap-style-toast portrait-toast" aria-hidden="true">
-                  Accent: Electric Blue
+              {portraitToast && (
+                <span key={`p-toast-${step}`} className="tap-style-toast portrait-toast" aria-hidden="true">
+                  {portraitToast}
                 </span>
               )}
               <span className="figma-node tl" aria-hidden="true" />
@@ -1080,16 +1340,16 @@ export default function Home() {
               <span className="figma-node bl" aria-hidden="true" />
               <span className="figma-node br" aria-hidden="true" />
 
-              {/* Offset tilted border outline */}
+              {/* Frame 2: Tilted Outline Border */}
               <div className="box-frame-outline" />
 
-              {/* Main tilted colored card */}
+              {/* Frame 1: Tilted Background Card + Grid Lines */}
               <div className="box-frame-card">
                 <div className="box-grid-lines" />
                 <div className="box-glow-corner" />
               </div>
 
-              {/* Popping-out person container */}
+              {/* Cutout Portrait Person */}
               <div className="box-person-container">
                 <img
                   src={vinayvamshee}
@@ -1099,7 +1359,7 @@ export default function Home() {
                 />
               </div>
 
-              {/* Ambient radial glow */}
+              {/* Soft Ambient Radial Aura */}
               <div className="box-ambient-glow" />
             </motion.div>
           </motion.div>

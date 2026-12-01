@@ -44,6 +44,7 @@ export const projectsData = [
     id: 'SSS',
     imageSrc: SSSMain,
     liveUrl: 'https://schoolscholasticsystem.vercel.app/',
+    youtubeUrl: 'https://www.youtube.com/@SSS-SchoolScholasticSystem',
     name: 'School Scholastic System (SSS)',
     tag: 'Multi-Tenant, Metadata-Driven School SaaS',
     colorGlow: 'rgba(161, 0, 255, 0.08)',

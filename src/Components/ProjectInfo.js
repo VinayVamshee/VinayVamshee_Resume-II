@@ -279,16 +279,27 @@ export default function ProjectInfo() {
               {project.brief || project.description}
             </motion.p>
 
-            {project.liveUrl && project.liveUrl !== '#' && (
+            {(project.liveUrl && project.liveUrl !== '#') || project.youtubeUrl ? (
               <motion.div className="hero-buttons detail-hero-cta" variants={itemVariants}>
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Visit Live Site
-                  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M3 2C2.44772 2 2 2.44772 2 3V12C2 12.5523 2.44772 13 3 13H12C12.5523 13 13 12.5523 13 12V8.5C13 8.22386 12.7761 8 12.5 8C12.2239 8 12 8.22386 12 8.5V12H3V3H6.5C6.77614 3 7 2.77614 7 2.5C7 2.22386 6.77614 2 6.5 2H3ZM12.8536 2.14645C12.9005 2.19339 12.9377 2.24793 12.963 2.30806C12.9883 2.36819 13 2.43302 13 2.5V6C13 6.27614 12.7761 6.5 12.5 6.5C12.2239 6.5 12 6.27614 12 6V3.70711L7.85355 7.85355C7.65829 8.04882 7.34171 8.04882 7.14645 7.85355C6.95118 7.65829 6.95118 7.34171 7.14645 7.14645L11.2929 3H9C8.72386 3 8.5 2.77614 8.5 2.5C8.5 2.22386 8.72386 2 9 2H12.5C12.567 2 12.6318 2.01168 12.6919 2.03702C12.7521 2.06235 12.8066 2.09952 12.8536 2.14645Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path>
-                  </svg>
-                </a>
+                {project.liveUrl && project.liveUrl !== '#' && (
+                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                    Visit Live Site
+                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M3 2C2.44772 2 2 2.44772 2 3V12C2 12.5523 2.44772 13 3 13H12C12.5523 13 13 12.5523 13 12V8.5C13 8.22386 12.7761 8 12.5 8C12.2239 8 12 8.22386 12 8.5V12H3V3H6.5C6.77614 3 7 2.77614 7 2.5C7 2.22386 6.77614 2 6.5 2H3ZM12.8536 2.14645C12.9005 2.19339 12.9377 2.24793 12.963 2.30806C12.9883 2.36819 13 2.43302 13 2.5V6C13 6.27614 12.7761 6.5 12.5 6.5C12.2239 6.5 12 6.27614 12 6V3.70711L7.85355 7.85355C7.65829 8.04882 7.34171 8.04882 7.14645 7.85355C6.95118 7.65829 6.95118 7.34171 7.14645 7.14645L11.2929 3H9C8.72386 3 8.5 2.77614 8.5 2.5C8.5 2.22386 8.72386 2 9 2H12.5C12.567 2 12.6318 2.01168 12.6919 2.03702C12.7521 2.06235 12.8066 2.09952 12.8536 2.14645Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path>
+                    </svg>
+                  </a>
+                )}
+                {project.youtubeUrl && (
+                  <a href={project.youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                    YouTube Channel
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M6.4 5.2L11.2 8L6.4 10.8V5.2Z" fill="currentColor" />
+                      <rect x="1.5" y="3" width="13" height="10" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
+                  </a>
+                )}
               </motion.div>
-            )}
+            ) : null}
           </div>
 
           {/* Interactive Gallery */}

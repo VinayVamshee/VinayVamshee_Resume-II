@@ -63,6 +63,7 @@ export default function FloatingTechGalaxy() {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         isDragging: false,
+        isScriptedDrag: false,
         dragOffsetX: 0,
         dragOffsetY: 0,
         lastDragX: x,
@@ -105,7 +106,7 @@ export default function FloatingTechGalaxy() {
         const el = elementsRef.current[idx];
         if (!el) return;
 
-        if (!p.isDragging) {
+        if (!p.isDragging && !p.isScriptedDrag) {
           p.x += p.vx;
           p.y += p.vy;
 
@@ -153,6 +154,85 @@ export default function FloatingTechGalaxy() {
     };
 
     animationFrameId = requestAnimationFrame(tick);
+
+    // Bridge API allowing Home intro Canvas cursor to locate & pull the 2 closest ambient badges
+    const updateBadgeVisualNearness = (p, el) => {
+      const portraitEl = document.getElementById('home-portrait-anchor');
+      if (!portraitEl || !el) return;
+      const pRect = portraitEl.getBoundingClientRect();
+      const px = pRect.left + pRect.width / 2;
+      const py = pRect.top + pRect.height / 2;
+      const elW = el.offsetWidth || 130;
+      const elH = el.offsetHeight || 42;
+      const dist = Math.hypot(p.x + elW / 2 - px, p.y + elH / 2 - py);
+      const radius = isTouchOrMobile ? MOBILE_GLOW_RADIUS : DESKTOP_GLOW_RADIUS;
+      const near = dist <= radius;
+      p.isNear = near;
+      el.classList.toggle('is-near', near);
+      el.classList.toggle('is-far', !near);
+    };
+
+    window.__floatingTechGalaxy = {
+      findClosestTwoToPortrait: () => {
+        const portraitEl = document.getElementById('home-portrait-anchor');
+        if (!portraitEl) return [];
+        const pRect = portraitEl.getBoundingClientRect();
+        const px = pRect.left + pRect.width / 2;
+        const py = pRect.top + pRect.height / 2;
+
+        return particles
+          .map((p, idx) => {
+            const el = elementsRef.current[idx];
+            const elW = el?.offsetWidth || 130;
+            const elH = el?.offsetHeight || 42;
+            const cx = p.x + elW / 2;
+            const cy = p.y + elH / 2;
+            return {
+              id: p.id,
+              name: p.name,
+              centerX: cx,
+              centerY: cy,
+              width: elW,
+              height: elH,
+              dist: Math.hypot(cx - px, cy - py)
+            };
+          })
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, 2);
+      },
+      setScriptedPosition: (id, centerX, centerY, activeFetch = true) => {
+        const idx = particles.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        const p = particles[idx];
+        const el = elementsRef.current[idx];
+        if (!el) return;
+        const elW = el.offsetWidth || 130;
+        const elH = el.offsetHeight || 42;
+        p.isScriptedDrag = true;
+        p.x = centerX - elW / 2;
+        p.y = centerY - elH / 2;
+        el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+        el.classList.toggle('is-scripted-fetch', activeFetch);
+        updateBadgeVisualNearness(p, el);
+      },
+      releaseScripted: (id, gentleVx = 0.2, gentleVy = -0.15) => {
+        const idx = particles.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        const p = particles[idx];
+        const el = elementsRef.current[idx];
+        p.isScriptedDrag = false;
+        p.vx = gentleVx;
+        p.vy = gentleVy;
+        if (el) el.classList.remove('is-scripted-fetch');
+      },
+      releaseAllScripted: () => {
+        particles.forEach((p, idx) => {
+          p.isScriptedDrag = false;
+          const el = elementsRef.current[idx];
+          if (el) el.classList.remove('is-scripted-fetch');
+        });
+      }
+    };
 
     const cleanups = [];
     if (!isTouchOrMobile) {
@@ -206,6 +286,9 @@ export default function FloatingTechGalaxy() {
     return () => {
       cancelAnimationFrame(animationFrameId);
       cleanups.forEach((c) => c());
+      if (window.__floatingTechGalaxy) {
+        delete window.__floatingTechGalaxy;
+      }
     };
   }, [visibleItems, isTouchOrMobile]);
 
